@@ -2,6 +2,7 @@ import type { Prisma } from "../generated/prisma/client.ts";
 import db from "./db.ts";
 
 type UserInput = {
+    id?: number;
     name: string;
     roleId: number;
 };
@@ -34,7 +35,10 @@ const createUser = (user: UserInput) => {
     });
 };
 
-const updateUser = (user: UserInput & { id: number }) => {
+const updateUser = (user: UserInput) => {
+    if (!user.id) {
+        return Promise.reject(new Error("Cannot update a user without an id"));
+    }
 
     return db.user.update({
         where: { id: user.id },
@@ -47,9 +51,19 @@ const updateUser = (user: UserInput & { id: number }) => {
 };
 
 const deleteUser = (id: number) => {
-    return db.user.deleteMany({
+    return db.user.delete({
         where: { id },
     });
 };
 
-export { getAllUsers, getUser, createUser, updateUser, deleteUser };
+const exists = (user: UserInput | number): Promise<boolean> => {
+    const id = typeof user === "number" ? user : user.id;
+
+    if (!id) {
+        return Promise.resolve(false);
+    }
+
+    return db.user.count({ where: { id } }).then(count => count > 0);
+};
+
+export { getAllUsers, getUser, createUser, updateUser, deleteUser, exists };
