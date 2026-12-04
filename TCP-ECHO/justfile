@@ -1,0 +1,7 @@
+default:
+    @just --list
+
+client:
+    node tcp-client.mjs
+server:
+    node tcp-server.mjs
